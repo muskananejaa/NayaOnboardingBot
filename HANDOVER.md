@@ -4,7 +4,7 @@
 
 | Piece | Where it runs today |
 |---|---|
-| Code | GitHub `muskananeja/NayaOnboardingBot` (`main` = production) |
+| Code | GitHub `muskananejaa/NayaOnboardingBot` (`main` = production) |
 | Hosting | Vercel project `naya-app` under team `spotshare1` → https://naya-app-azure.vercel.app |
 | Database | Upstash Redis, connected through the Vercel integration |
 | Email | none |
