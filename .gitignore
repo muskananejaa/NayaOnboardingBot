@@ -2,4 +2,7 @@ node_modules
 .next
 .vercel
 .env*.local
+.env
 tsconfig.tsbuildinfo
+.DS_Store
+.claude/

@@ -219,3 +219,12 @@ a { color: var(--primary); text-decoration: none; }
 
 .naya-search { margin-left: auto; max-width: 240px; }
 @media (max-width: 560px) { .naya-search { margin-left: 0; max-width: none; width: 100%; } }
+
+/* Share progress dialog */
+.naya-modal-backdrop { position: fixed; inset: 0; background: rgba(17, 24, 39, .55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.naya-modal { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 760px; max-height: calc(100vh - 32px); overflow: auto; padding: 18px; }
+.naya-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.naya-report-frame { width: 100%; height: 420px; border: 1px solid var(--g200); border-radius: var(--radius-md); background: var(--g50); }
+.naya-modal-actions { display: flex; justify-content: flex-end; margin: 10px 0 14px; }
+.naya-modal-send { border-top: 1px solid var(--g100); padding-top: 14px; }
+.naya-success { color: #047857; font-weight: 600; }

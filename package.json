@@ -9,7 +9,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@vercel/kv": "^2.0.0",
     "bcryptjs": "^2.4.3",
     "iron-session": "^8.0.4",
     "next": "14.2.5",
