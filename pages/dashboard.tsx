@@ -1,60 +1,10 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import { useAdminGuard } from '../lib/useAdminGuard';
-import { analystToCard } from '../lib/people';
+import { analystToCard, timeSince } from '../lib/people';
 import type { PersonCard } from '../lib/people';
 import NayaHeader from '../components/NayaHeader';
-
-// ── Analyst engine.
-// Exported because lib/people.ts's analystToCard derives off these. ──
-export type AnalystPhase = 'PH0' | 'PH1' | 'PH2' | 'PH3' | 'PH4' | 'PH5';
-export const PHASE_LABELS: Record<AnalystPhase, string> = {
-  PH0: 'Day 1', PH1: 'Week 1', PH2: 'Week 2', PH3: 'Month 1', PH4: 'Month 2', PH5: 'Month 3',
-};
-export const TASK_ORDER = ['DA1', 'DA2', 'DA3', 'W1', 'W2', 'W3', 'X1', 'X2', 'M1', 'M2', 'M3', 'M4', 'S1', 'S2', 'S3', 'S4', 'T1', 'T2'];
-export const TASKS: Record<string, { title: string; phase: AnalystPhase; gating: boolean }> = {
-  DA1: { title: 'Complete IT setup', phase: 'PH0', gating: true },
-  DA2: { title: 'Meet your buddy', phase: 'PH0', gating: true },
-  DA3: { title: 'Meet your coach', phase: 'PH0', gating: true },
-  W1: { title: 'Complete NIIT mandatory training', phase: 'PH1', gating: true },
-  W2: { title: 'Set up Symphony access', phase: 'PH1', gating: false },
-  W3: { title: 'Join team standups', phase: 'PH1', gating: true },
-  X1: { title: 'Complete CAS induction', phase: 'PH2', gating: true },
-  X2: { title: 'Role deep-dive session', phase: 'PH2', gating: true },
-  M1: { title: 'Confirm project assignment', phase: 'PH3', gating: true },
-  M2: { title: 'Complete client NDA', phase: 'PH3', gating: false },
-  M3: { title: 'Company context session', phase: 'PH3', gating: false },
-  M4: { title: 'First client call', phase: 'PH3', gating: true },
-  S1: { title: 'Mid-point check-in', phase: 'PH4', gating: false },
-  S2: { title: '30-day scorecard', phase: 'PH4', gating: true },
-  S3: { title: 'Peer feedback session', phase: 'PH4', gating: false },
-  S4: { title: '60-day scorecard', phase: 'PH4', gating: true },
-  T1: { title: 'Final reflection', phase: 'PH5', gating: false },
-  T2: { title: '90-day scorecard', phase: 'PH5', gating: true },
-};
-
-export function derive(u: any) {
-  const ts = u.task_states || {};
-  const gatingIds = TASK_ORDER.filter(id => TASKS[id].gating);
-  const done = gatingIds.filter(id => ts[id] === 'COMPLETE');
-  const blocked = TASK_ORDER.filter(id => ts[id] === 'BLOCKED');
-  const requiredPct = gatingIds.length ? Math.round((done.length / gatingIds.length) * 100) : 0;
-  const complete = u.phase === 'PH5' && done.length === gatingIds.length;
-  const daysSinceActivity = u.last_saved ? Math.floor((Date.now() - u.last_saved) / 86400000) : null;
-  const stalled = !complete && daysSinceActivity !== null && daysSinceActivity >= 5;
-  return { requiredPct, complete, blocked, stalled, daysSinceActivity };
-}
-
-// ── People dashboard ──
-export function timeSince(ts: number): string {
-  if (!ts) return 'never';
-  const mins = Math.floor((Date.now() - ts) / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-}
+import ShareProgress from '../components/ShareProgress';
 
 export default function Dashboard() {
   const { ephemeral } = useAdminGuard();
@@ -64,6 +14,7 @@ export default function Dashboard() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [joinerCopied, setJoinerCopied] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   const load = async () => {
     setLoading(true); setError('');
@@ -106,7 +57,10 @@ export default function Dashboard() {
             <h1 style={{ fontSize: 22, margin: 0, color: 'var(--navy-dark)' }}>People</h1>
             <div style={{ fontSize: 12.5, color: 'var(--g500)', marginTop: 2 }}>Analysts onboarding with NIIT CAS — where they are and what’s next.</div>
           </div>
-          <button className="naya-btn naya-btn-primary" onClick={copyJoiner} title="Analysts join themselves from this link">{joinerCopied ? 'Copied ✓' : 'Copy joiner link'}</button>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button className="naya-btn naya-btn-secondary" onClick={() => setSharing(true)} disabled={loading || !!error}>Share progress</button>
+            <button className="naya-btn naya-btn-primary" onClick={copyJoiner} title="Analysts join themselves from this link">{joinerCopied ? 'Copied ✓' : 'Copy joiner link'}</button>
+          </div>
         </div>
 
         <div style={{ display: 'flex', gap: 8, margin: '18px 0 16px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -151,6 +105,7 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+      {sharing && <ShareProgress filter={search} onClose={() => setSharing(false)} />}
     </div>
   );
 }

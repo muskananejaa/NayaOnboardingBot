@@ -5,8 +5,6 @@ import { isAdminSession, requireAdmin } from '../../lib/auth';
 import { writeAudit } from '../../lib/audit';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-
   if (req.method === 'POST') {
     const state = req.body;
     if (!state?.user_id || !state?.user_name) return res.status(400).json({ error: 'Missing user_id or user_name' });
