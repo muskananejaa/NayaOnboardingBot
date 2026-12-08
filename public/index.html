@@ -567,6 +567,8 @@ strong,.bub-strong{font-weight:600;}
 .tk-badge.self{background:#E8FAF9;color:#0D9488;}
 .tk-badge.rec{background:#FEF3C7;color:#B45309;}
 .rc-sub{font-size:11px;color:var(--g500);margin-top:1px;}
+.rc-try{font-size:11.5px;color:var(--navy);margin-top:5px;padding-left:8px;border-left:2px solid var(--teal);}
+.rc-try-note{font-size:12px;color:var(--g500);margin-top:8px;}
 .rc-count{font-size:11px;font-weight:600;color:var(--teal);margin-left:8px;}
 .rc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .rc-item.rc-done{opacity:.65;}
@@ -894,13 +896,13 @@ const TASKS_ARR = [
   { id:'M9', phase:'PH3', title:'Analyst Development: Practice Room Sessions', kind:'selfpaced', cadence:'once',
     desc:"Watch how the frameworks and service lines you're learning about get applied on real client engagements. These are recordings of actual Practice Room sessions — self-paced, optional context to deepen your understanding. This does not affect your required progress or phase unlocks.",
     resources:[
-      {label:'Session 4: Rio Tinto OC Controllers', url:LINKS.prSession4Recap,
+      {label:'Session 4: Rio Tinto OC Controllers', tryIt:'Try it: pick a role you know well and write three short "what good looks like" statements for it.', url:LINKS.prSession4Recap,
         desc:"Building skills frameworks and development guides for a technical, safety-critical operational role from existing performance/observation standards — translating 'what good looks like' into structured development pathways."},
-      {label:'Session 5: UCB LCDF', url:LINKS.prSession5Recap,
+      {label:'Session 5: UCB LCDF', tryIt:"Try it: think of one piece of training you've seen made ad hoc. What one rule would make the next one more consistent?", url:LINKS.prSession5Recap,
         desc:"Designing a Learning Content Development Framework for a large pharma organization moving from scattered, SME-led content creation to a structured, tiered service model — process design and content governance, not learner-facing training."},
-      {label:'Session 6: RTIO Portfolio Optimisation', url:LINKS.prSession6,
+      {label:'Session 6: RTIO Portfolio Optimisation', tryIt:"Try it: take three courses you've done. Would you retain, refresh or retire each, and why?", url:LINKS.prSession6,
         desc:"A learning portfolio rationalization project supporting a system migration, assessing a large course catalogue and reducing it based on relevance and effectiveness — data-driven decisions to retain, refresh, or retire content."},
-      {label:'Session 8: Learning Transformation (Deep Skilling 1)', url:LINKS.prSession8Transformation,
+      {label:'Session 8: Learning Transformation (Deep Skilling 1)', tryIt:'Try it: name one role where training would change if it were planned around skills rather than job titles.', url:LINKS.prSession8Transformation,
         desc:"Introduces learning and talent transformation as an engagement type — what it is, how it serves clients, and the shift toward skills-based (vs. role-based) talent management."},
       {label:'Session 8: One Consulting Deep Dive 1 — Learning Transformation', url:LINKS.prSession8DeepDive,
         desc:"An interactive deep-dive into how learning transformation engagements are scoped and built — from client drivers through services, deliverables, and a real client case on learning reviews and operating model redesign."},
@@ -1304,6 +1306,7 @@ function resourcesInner(t, taskId){
           <button class="rc-check ${done?'on':''}" onclick="toggleResource('${taskId}','${key}')" title="${done?'Mark not done':'Mark done'}">${done?'✓':''}</button>
         </div>
         ${r.desc ? `<div class="rc-sub">${r.desc}</div>` : ''}
+        ${r.tryIt ? `<div class="rc-try">${r.tryIt}</div>` : ''}
       </div>`;
     }).join('');
 }
@@ -1396,7 +1399,8 @@ function openTask(taskId){
   if(taskId==='M9') opts.push({ label:'View upcoming sessions', style:'ghost', action: showPracticeRoomSessions });
   if(isSelfPaced(taskId)) opts.push({ label:'⏭ Skip (self-paced)', style:'ghost', action: () => skipTask(taskId) });
   opts.push({ label:'📋 Checklist', style:'ghost', action: showChecklist });
-  botReply(`${header}${resourcesHtml(t, taskId)}`, opts);
+  const tryNote = taskId==='M9' ? `<p class="bub-p rc-try-note">Optional: try one, and bring your answer to your next weekly catch-up with your Coach.</p>` : '';
+  botReply(`${header}${resourcesHtml(t, taskId)}${tryNote}`, opts);
 }
 
 function addContactFlow(){
