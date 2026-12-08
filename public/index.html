@@ -816,7 +816,8 @@ const LINKS = {
 const STORAGE_KEY = 'naya_state_v3';
 
 // ── Phases ──
-const PHASES = [
+// (let, not const: a preview build can swap in another team's journey.)
+let PHASES = [
   { id:'PH0', name:'Day 1' },
   { id:'PH1', name:'Week 1' },
   { id:'PH2', name:'Week 2' },
@@ -824,10 +825,10 @@ const PHASES = [
   { id:'PH4', name:'Month 2 · 60 Days' },
   { id:'PH5', name:'Month 3 · 90 Days' },
 ];
-const PHASE_ORDER = PHASES.map(p => p.id);
+let PHASE_ORDER = PHASES.map(p => p.id);
 
 // ── Teams channels (doc table) ──
-const CHANNELS = [
+let CHANNELS = [
   { name:'Onboarding Channel',        url:LINKS.chOnboarding,         desc:'Private channel — you need to be added as a member.' },
   { name:'Consulting Projects',       url:LINKS.chConsultingProjects, desc:'Main Consulting Projects team.' },
   { name:'NIIT Practice Management',  url:LINKS.chPracticeMgmt,       desc:'Public channel; new hires may need cluster access.' },
@@ -838,7 +839,7 @@ const CHANNELS = [
 ];
 
 // ── Task registry (kind: required|selfpaced · cadence: once|recurring) ──
-const TASKS_ARR = [
+let TASKS_ARR = [
   // Day 1
   { id:'DA1', phase:'PH0', title:'Meet Buddy & Coach', kind:'required', cadence:'once',
     desc:"Get introduced to your Buddy and Coach — they'll set up your first meeting with you and orient you to CAS and your role." },
@@ -922,8 +923,8 @@ const TASKS_ARR = [
   { id:'T2', phase:'PH5', title:'Request Performance Feedback', kind:'required', cadence:'once',
     desc:"90 days done! Set up a 30-min feedback session with your Coach to capture strengths, opportunities and next steps." },
 ];
-const TASKS = Object.fromEntries(TASKS_ARR.map(t => [t.id, t]));
-const TASK_ORDER = TASKS_ARR.map(t => t.id);
+let TASKS = Object.fromEntries(TASKS_ARR.map(t => [t.id, t]));
+let TASK_ORDER = TASKS_ARR.map(t => t.id);
 function phaseTasks(phId){ return TASKS_ARR.filter(t => t.phase === phId).map(t => t.id); }
 
 // ── Classification helpers ──
@@ -1551,8 +1552,8 @@ function showPracticeRoomSessions(){
 }
 
 // ═══ PROGRESS SNAPSHOT — show, don't tell ═══
-const PHASE_COLORS = { PH0:'#60A5FA', PH1:'#2EC4B6', PH2:'#059669', PH3:'#F97316', PH4:'#A78BFA', PH5:'#EC4899' };
-const PHASE_BLURB = {
+let PHASE_COLORS = { PH0:'#60A5FA', PH1:'#2EC4B6', PH2:'#059669', PH3:'#F97316', PH4:'#A78BFA', PH5:'#EC4899' };
+let PHASE_BLURB = {
   PH0:'Meet your Buddy & Coach', PH1:'Access, Manual of Me, Coffee Connects',
   PH2:'Role deep-dive & compliance', PH3:'Symphony, service lines, Practice Room',
   PH4:'Live project & Scorecard', PH5:'Feedback & wrap-up',
