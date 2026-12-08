@@ -57,4 +57,13 @@ describe('storage isolation', () => {
     process.env.ISOLATED_KV_REST_API_URL = 'https://iso.example'; process.env.ISOLATED_KV_REST_API_TOKEN = 't2';
     expect(storeMode()).toBe('kv');
   });
+
+  it('supports non-Vercel hosts through NAYA_ENV, but never on a Vercel Preview', () => {
+    process.env.KV_REST_API_URL = 'https://prod.example'; process.env.KV_REST_API_TOKEN = 't';
+    delete process.env.VERCEL_ENV; delete process.env.ISOLATED_KV_REST_API_URL;
+    process.env.NAYA_ENV = 'production';
+    expect(storeMode()).toBe('kv');
+    process.env.VERCEL = '1'; process.env.VERCEL_ENV = 'preview';
+    expect(storeMode()).toBe('memory');
+  });
 });

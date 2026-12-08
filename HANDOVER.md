@@ -35,9 +35,20 @@ Keep these running until the company version is checked, then switch them off.
 5. Check it: open the site, start a test analyst, and complete one task. Then sign in to `/dashboard`; the test analyst should show 8%.
 6. Optional email: set `EMAIL_API_KEY`, `REPORT_FROM_EMAIL` and `REPORT_ALLOWED_DOMAINS`.
 
+**Not using Vercel?** Run `npm ci && npm run build && npm start` on Node 20+, and set
+`NAYA_ENV=production` on the production instance only. Without it the app won't touch the
+production database (on Vercel, `VERCEL_ENV` does this automatically).
+
 **Existing progress:** to keep it, copy the `naya:users` and `user:*` keys from the old database
-to the new one. Keep the old `SESSION_SECRET` so analysts stay connected. Treat that data as
-employee data. Old `contractor:*` and `invite:*` keys don't need copying.
+to the new one. Treat that data as employee data. Old `contractor:*` and `invite:*` keys don't
+need copying.
+
+**`SESSION_SECRET`, keep or replace:** it signs both admin sessions and each analyst's journey
+link. If you migrate existing progress, reuse the old value so analysts carry on without
+interruption, and replace it later as a planned change. If you start fresh, generate a new one.
+Replacing it signs admins out. Analysts whose record was first linked less than 30 days earlier
+reconnect automatically. Everyone else keeps their progress in their own browser, but it stops
+updating the dashboard (see `lib/journeyAuth.ts`).
 
 ## Tested (2 Dec 2026)
 

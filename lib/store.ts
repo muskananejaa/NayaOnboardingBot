@@ -20,8 +20,17 @@ export function __clearMemStoreForTests() {
 // Preview builds — and may use a separate store via ISOLATED_KV_REST_API_*,
 // otherwise it falls back to in-memory. This makes it impossible for a review
 // deployment to read or write production data by accident.
+//
+// On Vercel, VERCEL_ENV decides. On any other host, set NAYA_ENV=production on
+// the production instance only. NAYA_ENV is ignored on Vercel, so a Preview
+// can never opt itself into production data.
+export function isProductionEnv(): boolean {
+  if (process.env.VERCEL_ENV === 'production') return true;
+  return !process.env.VERCEL && process.env.NAYA_ENV === 'production';
+}
+
 function kvConfig(): { url: string; token: string } | null {
-  const production = process.env.VERCEL_ENV === 'production';
+  const production = isProductionEnv();
   const url = production ? process.env.KV_REST_API_URL : process.env.ISOLATED_KV_REST_API_URL;
   const token = production ? process.env.KV_REST_API_TOKEN : process.env.ISOLATED_KV_REST_API_TOKEN;
   return url && token ? { url, token } : null;
